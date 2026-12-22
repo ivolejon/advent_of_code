@@ -26,6 +26,8 @@ const playground_1 = @import("solutions/2025_8_playground_1.zig");
 const playground_2 = @import("solutions/2025_8_playground_2.zig");
 const movie_theater_1 = @import("solutions/2025_9_movie_theater_1.zig");
 const movie_theater_2 = @import("solutions/2025_9_movie_theater_2.zig");
+const dusty_shed_1 = @import("solutions/2026_1_dusty_shed_1.zig");
+const dusty_shed_2 = @import("solutions/2026_1_dusty_shed_2.zig");
 
 pub fn main() !void {
     // try not_quite_lisp_1.solution(); // 2015 Day 1, Not Quite Lisp - First Star
@@ -51,7 +53,9 @@ pub fn main() !void {
     // try playground_1.solution();
     // try playground_1.solution();
     // try movie_theater_1.solution();
-    try movie_theater_2.solution();
+    // try movie_theater_2.solution();
+    // try dusty_shed_1.solution();
+    try dusty_shed_2.solution();
 }
 
 test {
