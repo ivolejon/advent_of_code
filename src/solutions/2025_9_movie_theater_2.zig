@@ -1,40 +1,30 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 const util = @import("advent_of_code");
-const SHMap = std.StringHashMap;
 const print = std.debug.print;
-const AList = @import("orcz").ManagedArrayList;
-const Vec2 = @import("qpEngine").math.Vector(i32, 2);
+const Vec2 = @Vector(2, i64);
 
 const Data = struct {
-    tiles: AList(Vec2),
+    tiles: std.ArrayList(Vec2) = .empty,
 };
 
 fn loadData(alloc_: Allocator) !Data {
     const input = try util.readFile(alloc_, "src/data/2025_9_movie_theater.txt");
-    const content = std.mem.trimRight(u8, input, "\n");
+    defer alloc_.free(input);
+    const content = std.mem.trimEnd(u8, input, "\n");
 
-    var data: Data = .{
-        .tiles = .init(alloc_),
-    };
+    var data: Data = .{};
+    errdefer data.tiles.deinit(alloc_);
     var rows = std.mem.splitSequence(u8, content, "\n");
     while (rows.next()) |row| {
         var components = std.mem.tokenizeScalar(u8, row, ',');
-        try data.tiles.append(Vec2.from(.{
+        try data.tiles.append(alloc_, .{
             try std.fmt.parseInt(i32, components.next().?, 10),
             try std.fmt.parseInt(i32, components.next().?, 10),
-        }));
+        });
     }
-
-    // try printData(data);
 
     return data;
-}
-
-fn printData(data_: Data) !void {
-    for (data_.tiles.items()) |tile| {
-        std.debug.print("{any}\n", .{tile});
-    }
 }
 
 const TPair = struct {
@@ -48,59 +38,50 @@ const TPair = struct {
     }
 };
 
-pub fn solve(alloc_: Allocator, data_: Data) !void {
-    var max_area: u64 = 0;
-    var bounds: AList(TPair) = .init(alloc_);
-    for (0..data_.tiles.len() - 1) |i| {
-        for (i + 1..data_.tiles.len()) |j| {
-            var s = data_.tiles.items()[i];
-            var o = data_.tiles.items()[j];
-            try bounds.append(.{
+fn maxArea(allocator: Allocator, tiles: []const Vec2) !u64 {
+    if (tiles.len < 2) return 0;
+
+    var bounds: std.ArrayList(TPair) = .empty;
+    defer bounds.deinit(allocator);
+    for (tiles, 0..) |s, i| {
+        for (i + 1..tiles.len) |j| {
+            const span = @abs(tiles[j] - s);
+            try bounds.append(allocator, .{
                 .a = i,
                 .b = j,
-                .c = s.content(u64, o.summated(o.subtracted(s).signed())),
+                .c = (span[0] + 1) * (span[1] + 1),
             });
         }
     }
-    std.mem.sort(TPair, bounds.items(), .{}, TPair.compare);
+    std.mem.sort(TPair, bounds.items, .{}, TPair.compare);
 
-    var lines: AList(TPair) = .init(alloc_);
-    for (0..data_.tiles.len()) |i| {
-        try lines.append(.{
-            .a = i,
-            .b = (i + 1) % data_.tiles.len(),
-            .c = 0,
-        });
-    }
-
-    blk: for (bounds.items()) |b| {
-        var s = data_.tiles.items()[b.a];
-        const o = data_.tiles.items()[b.b];
-        const min = s.minimumOfed(o).ptr().summated(.{ 1, 1 });
-        const max = s.maximumOfed(o).ptr().subtracted(.{ 1, 1 });
-        for (lines.items()) |l| {
-            var p1 = data_.tiles.items()[l.a];
-            const p2 = data_.tiles.items()[l.b];
-            const seg_min = p1.minimumOfed(p2);
-            const seg_max = p1.maximumOfed(p2);
-            const outside = @reduce(.Or, seg_max.lesser(min)) or @reduce(.Or, seg_min.greater(max));
-
-            if (!outside) continue :blk;
+    const one: Vec2 = @splat(1);
+    candidate: for (bounds.items) |b| {
+        const s = tiles[b.a];
+        const o = tiles[b.b];
+        const min = @min(s, o) + one;
+        const max = @max(s, o) - one;
+        for (tiles, 0..) |p1, i| {
+            const p2 = tiles[(i + 1) % tiles.len];
+            const outside = @reduce(.Or, @max(p1, p2) < min) or @reduce(.Or, @min(p1, p2) > max);
+            if (!outside) continue :candidate;
         }
-
-        max_area = b.c;
-        break :blk;
+        return b.c;
     }
+    return 0;
+}
 
-    print("Hej, max area is {d}\n", .{max_area});
+test "movie theater example" {
+    const tiles = [_]Vec2{
+        .{ 7, 1 }, .{ 11, 1 }, .{ 11, 7 }, .{ 9, 7 },
+        .{ 9, 5 }, .{ 2, 5 },  .{ 2, 3 },  .{ 7, 3 },
+    };
+    try std.testing.expectEqual(@as(u64, 24), try maxArea(std.testing.allocator, &tiles));
 }
 
 pub fn solution() !void {
-    var arena = std.heap.ArenaAllocator.init(std.heap.smp_allocator);
-    defer arena.deinit();
-    const allocator = arena.allocator();
-
-    const data = try loadData(allocator);
-
-    try solve(allocator, data);
+    const allocator = std.heap.page_allocator;
+    var data = try loadData(allocator);
+    defer data.tiles.deinit(allocator);
+    print("Hej, max area is {d}\n", .{try maxArea(allocator, data.tiles.items)});
 }
