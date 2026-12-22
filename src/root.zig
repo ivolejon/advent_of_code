@@ -2,6 +2,6 @@
 const std = @import("std");
 
 pub fn readFile(allocator: std.mem.Allocator, path: []const u8) ![]const u8 {
-    const file_content = try std.fs.cwd().readFileAlloc(allocator, path, std.math.maxInt(usize));
-    return file_content;
+    var threaded: std.Io.Threaded = .init_single_threaded;
+    return std.Io.Dir.cwd().readFileAlloc(threaded.io(), path, allocator, .unlimited);
 }

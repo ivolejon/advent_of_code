@@ -53,3 +53,7 @@ pub fn main() !void {
     // try movie_theater_1.solution();
     try movie_theater_2.solution();
 }
+
+test {
+    _ = movie_theater_2;
+}

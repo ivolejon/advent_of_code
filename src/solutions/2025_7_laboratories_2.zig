@@ -11,8 +11,8 @@ var base_matrix: [dims][dims]u8 = undefined;
 var transposed_base_matrix: @TypeOf(base_matrix) = undefined;
 
 pub fn solution() !void {
-    var bank: [dims]i32 = [_]i32{0} ** dims;
-    var mul: [dims]i32 = [_]i32{-1} ** dims;
+    var bank: [dims]i32 = @splat(0);
+    var mul: [dims]i32 = @splat(-1);
     const allocator = std.heap.page_allocator;
 
     const data = try util.readFile(allocator, "src/data/2025_7_laboratories.txt");

@@ -13,7 +13,7 @@ const Box = struct {
     z: f32,
     pub fn init(input: []const u8, id: usize) !Box {
         var it = std.mem.tokenizeScalar(u8, input, ',');
-        var coords: [3]f32 = [_]f32{0} ** 3;
+        var coords: [3]f32 = @splat(0);
         var index: usize = 0;
         while (it.next()) |part| {
             coords[index] = try std.fmt.parseFloat(f32, part);

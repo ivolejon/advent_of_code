@@ -25,26 +25,7 @@
     .fingerprint = 0x45f1999b60e259e5, // Changing this has security and trust implications.
     // Tracks the earliest Zig version that the package considers to be a
     // supported use case.
-    .minimum_zig_version = "0.15.2",
-    // This field is optional.
-    // Each dependency must either provide a `url` and `hash`, or a `path`.
-    // `zig build --fetch` can be used to fetch all dependencies of a package, recursively.
-    // Once all dependencies are fetched, `zig build` no longer requires
-    // internet connectivity.
-    .dependencies = .{
-        .zort = .{
-            .url = "git+https://github.com/alichraghi/zort.git#04657818aa4bbeb287b46ab7510f1d35c07b26a8",
-            .hash = "zort-0.0.0-j84tIi8IAQC55ubSQ5LWCvSJ0wrrgk5hYjKn1_c3MDSz",
-        },
-        .qpEngine = .{
-            .url = "https://github.com/qpEngine/qpEngine/archive/refs/tags/v0.0.7.tar.gz",
-            .hash = "qpEngine-0.0.1-zJeisxWlAQAtqi7KtH-0ZbP1jSJPXERcaR7hmTrz8EXV",
-        },
-        .orcz = .{
-            .url = "https://github.com/qaptoR-zig/ORCz/archive/refs/tags/v0.0.2.tar.gz",
-            .hash = "orcz-0.0.1-qHRFOac4AAAYTkdtsuzVwKLydHj2K4EyLNyP0UQyqePu",
-        },
-    },
+    .minimum_zig_version = "0.17.1",
     .paths = .{
         "build.zig",
         "build.zig.zon",

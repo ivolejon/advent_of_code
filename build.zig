@@ -82,19 +82,6 @@ pub fn build(b: *std.Build) void {
             },
         }),
     });
-    const zort = b.dependency("zort", .{});
-    exe.root_module.addImport("zort", zort.module("zort"));
-    const qp_engine = b.dependency("qpEngine", .{
-        .target = target,
-        .optimize = optimize,
-    });
-    exe.root_module.addImport("qpEngine", qp_engine.module("qpEngine"));
-
-    const orcz = b.dependency("orcz", .{
-        .target = target,
-        .optimize = optimize,
-    });
-    exe.root_module.addImport("orcz", orcz.module("orcz"));
 
     // This declares intent for the executable to be installed into the
     // install prefix when running `zig build` (i.e. when executing the default
@@ -118,15 +105,10 @@ pub fn build(b: *std.Build) void {
     const run_cmd = b.addRunArtifact(exe);
     run_step.dependOn(&run_cmd.step);
 
-    // By making the run step depend on the default step, it will be run from the
-    // installation directory rather than directly from within the cache directory.
     run_cmd.step.dependOn(b.getInstallStep());
-
-    // This allows the user to pass arguments to the application in the build
-    // command itself, like this: `zig build run -- arg1 arg2 etc`
-    if (b.args) |args| {
-        run_cmd.addArgs(args);
-    }
+    // Puzzle inputs use paths relative to the project root.
+    run_cmd.setCwd(b.path("."));
+    run_cmd.addPassthruArgs();
 
     // Creates an executable that will run `test` blocks from the provided module.
     // Here `mod` needs to define a target, which is why earlier we made sure to

@@ -9,7 +9,7 @@ pub fn solution() !void {
     const array_one = @field(arrays, "a1");
     const array_two = @field(arrays, "a2");
 
-    var array_distance: [array_one.len]i32 = .{0} ** array_one.len;
+    var array_distance: [array_one.len]i32 = @splat(0);
 
     const sorted_one = try sortSliceAsc(gpa, &array_one);
     const sorted_two = try sortSliceAsc(gpa, &array_two);
