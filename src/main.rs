@@ -1,7 +1,7 @@
 use std::fmt::Write as _;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: advent_of_code [YEAR DAY [PART]]\n       advent_of_code --list\n       advent_of_code --help";
+const USAGE: &str = "Usage: advent_of_code [YEAR DAY [PART]]\n       advent_of_code --list\n       advent_of_code --help\n\nWith no arguments, run 2026 day 2 part 2. Omit only PART to print both parts.";
 const DEFAULT_PUZZLE: (u16, u8) = (2026, 2);
 
 struct Puzzle {
@@ -11,7 +11,36 @@ struct Puzzle {
     solve: fn(&str) -> (i128, i128),
 }
 
-const PUZZLES: &[Puzzle] = &[];
+macro_rules! puzzles {
+    ($($module:ident: ($year:literal, $day:literal, $file:literal)),+ $(,)?) => {
+        $(mod $module;)+
+        const PUZZLES: &[Puzzle] = &[
+            $(Puzzle {
+                year: $year,
+                day: $day,
+                input: include_str!(concat!("data/", $file)),
+                solve: $module::solve,
+            },)+
+        ];
+    };
+}
+
+puzzles! {
+    y2015_d01: (2015, 1, "2015_1_not_quite_lisp.txt"),
+    y2015_d02: (2015, 2, "2015_2_i_was_told_there_would_be_no_math.txt"),
+    y2015_d03: (2015, 3, "2015_3_perfectly_spherical_house_in_a_vacuum_1.txt"),
+    y2024_d01: (2024, 1, "2024_1_historian_hysteria.txt"),
+    y2025_d01: (2025, 1, "2025_1_solution1_solution2_secret_entrance.txt"),
+    y2025_d02: (2025, 2, "2025_2_solution1_solution2_gift_shop.txt"),
+    y2025_d03: (2025, 3, "2025_3_lobby.txt"),
+    y2025_d04: (2025, 4, "2025_4_printing_department.txt"),
+    y2025_d05: (2025, 5, "2025_5_cafeteria.txt"),
+    y2025_d06: (2025, 6, "2025_6_trash_compactor.txt"),
+    y2025_d07: (2025, 7, "2025_7_laboratories.txt"),
+    y2025_d08: (2025, 8, "2025_8_playground.txt"),
+    y2025_d09: (2025, 9, "2025_9_movie_theater.txt"),
+    y2026_d02: (2026, 2, "2026_2_fulminating_farmland.txt"),
+}
 
 fn run(args: &[&str], puzzles: &[Puzzle]) -> Result<String, String> {
     let (year, day, part) = match args {
