@@ -1,5 +1,5 @@
-.zig-cache/
-zig-out/
-*.o
+/target/
+/.rust-local/
+/.zig-cache/
+/zig-out/
 .DS_Store
-zig-pkg/
