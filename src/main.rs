@@ -1,4 +1,19 @@
-use std::{env, fs, process::ExitCode};
+mod year2015_01_03;
+mod year2024_01;
+mod year2025_01_02;
+mod year2025_03_04;
+mod year2025_05_06;
+mod year2025_07_08;
+mod year2025_09_09;
+mod year2026_02_02;
+
+use std::{
+    env,
+    ffi::{OsStr, OsString},
+    fs,
+    path::Path,
+    process::ExitCode,
+};
 
 const USAGE: &str = "Usage: advent-of-code [YEAR DAY PART [INPUT_FILE]]\n       advent-of-code --list";
 const DEFAULT_PUZZLE: (u32, u32, u32) = (2026, 2, 2);
@@ -12,10 +27,55 @@ struct Puzzle {
     solve: Solver,
 }
 
-// Ported modules are registered here as they are integrated.
-const PUZZLES: &[Puzzle] = &[];
+macro_rules! puzzle {
+    ($year:literal, $day:literal, $module:ident, $file:literal) => {
+        Puzzle {
+            year: $year,
+            day: $day,
+            input: include_str!(concat!("data/", $file, ".txt")),
+            solve: $module::solve,
+        }
+    };
+}
 
-fn run(args: &[String], puzzles: &[Puzzle]) -> Result<String, String> {
+const PUZZLES: &[Puzzle] = &[
+    puzzle!(2015, 1, year2015_01_03, "2015_1_not_quite_lisp"),
+    puzzle!(
+        2015,
+        2,
+        year2015_01_03,
+        "2015_2_i_was_told_there_would_be_no_math"
+    ),
+    puzzle!(
+        2015,
+        3,
+        year2015_01_03,
+        "2015_3_perfectly_spherical_house_in_a_vacuum_1"
+    ),
+    puzzle!(2024, 1, year2024_01, "2024_1_historian_hysteria"),
+    puzzle!(
+        2025,
+        1,
+        year2025_01_02,
+        "2025_1_solution1_solution2_secret_entrance"
+    ),
+    puzzle!(
+        2025,
+        2,
+        year2025_01_02,
+        "2025_2_solution1_solution2_gift_shop"
+    ),
+    puzzle!(2025, 3, year2025_03_04, "2025_3_lobby"),
+    puzzle!(2025, 4, year2025_03_04, "2025_4_printing_department"),
+    puzzle!(2025, 5, year2025_05_06, "2025_5_cafeteria"),
+    puzzle!(2025, 6, year2025_05_06, "2025_6_trash_compactor"),
+    puzzle!(2025, 7, year2025_07_08, "2025_7_laboratories"),
+    puzzle!(2025, 8, year2025_07_08, "2025_8_playground"),
+    puzzle!(2025, 9, year2025_09_09, "2025_9_movie_theater"),
+    puzzle!(2026, 2, year2026_02_02, "2026_2_fulminating_farmland"),
+];
+
+fn run(args: &[OsString], puzzles: &[Puzzle]) -> Result<String, String> {
     let (year, day, part, path) = match args {
         [] => (DEFAULT_PUZZLE.0, DEFAULT_PUZZLE.1, DEFAULT_PUZZLE.2, None),
         [flag] if flag == "--help" || flag == "-h" => return Ok(USAGE.to_owned()),
@@ -45,8 +105,9 @@ fn run(args: &[String], puzzles: &[Puzzle]) -> Result<String, String> {
     let file_input;
     let input = match path {
         Some(path) => {
+            let path = Path::new(path);
             file_input = fs::read_to_string(path)
-                .map_err(|error| format!("could not read {path}: {error}"))?;
+                .map_err(|error| format!("could not read {}: {error}", path.display()))?;
             &file_input
         }
         None => puzzle.input,
@@ -54,14 +115,15 @@ fn run(args: &[String], puzzles: &[Puzzle]) -> Result<String, String> {
     (puzzle.solve)(day, part, input).map_err(|error| format!("{year} day {day} part {part}: {error}"))
 }
 
-fn parse_arg(argument: &str, name: &str) -> Result<u32, String> {
+fn parse_arg(argument: &OsStr, name: &str) -> Result<u32, String> {
     argument
-        .parse()
-        .map_err(|_| format!("invalid {name}: {argument}"))
+        .to_str()
+        .and_then(|value| value.parse().ok())
+        .ok_or_else(|| format!("invalid {name}: {}", argument.to_string_lossy()))
 }
 
 fn main() -> ExitCode {
-    let args: Vec<_> = env::args().skip(1).collect();
+    let args: Vec<_> = env::args_os().skip(1).collect();
     match run(&args, PUZZLES) {
         Ok(result) => {
             println!("{result}");
@@ -85,8 +147,34 @@ mod tests {
         solve: |day, part, input| Ok(format!("{day}/{part}: {input}")),
     }];
 
-    fn args(values: &[&str]) -> Vec<String> {
-        values.iter().map(|value| (*value).to_owned()).collect()
+    fn args(values: &[&str]) -> Vec<OsString> {
+        values.iter().map(OsString::from).collect()
+    }
+
+    #[test]
+    fn bundled_puzzles_are_wired_to_the_expected_inputs() {
+        let expected = [
+            ("2015", "1", "138", "1771"),
+            ("2015", "2", "1586300", "3737498"),
+            ("2015", "3", "2592", "2360"),
+            ("2024", "1", "1222801", "22545250"),
+            ("2025", "1", "995", "5847"),
+            ("2025", "2", "38310256125", "58961152806"),
+            ("2025", "3", "17301", "172162399742349"),
+            ("2025", "4", "1344", "8112"),
+            ("2025", "5", "511", "350939902751909"),
+            ("2025", "6", "5977759036837", "9630000828442"),
+            ("2025", "7", "1585", "16716444407407"),
+            ("2025", "8", "40", "25272"),
+            ("2025", "9", "4761736832", "1452422268"),
+            ("2026", "2", "3368", "5629"),
+        ];
+        assert_eq!(PUZZLES.len(), expected.len());
+        for (year, day, first, second) in expected {
+            assert_eq!(run(&args(&[year, day, "1"]), PUZZLES).unwrap(), first);
+            assert_eq!(run(&args(&[year, day, "2"]), PUZZLES).unwrap(), second);
+        }
+        assert_eq!(run(&[], PUZZLES).unwrap(), "5629");
     }
 
     #[test]
