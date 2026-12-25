@@ -1,0 +1,36 @@
+# Bundled input answers: YEAR DAY PART ANSWER.
+# Zig outputs captured at 48f6b55 with Zig 0.17.1 and a scratch-only
+# GeneralPurposeAllocator -> DebugAllocator compatibility substitution.
+# Exceptions below use independent computations on the bundled inputs.
+2015 1 1 138
+2015 1 2 1771
+2015 2 1 1586300
+2015 2 2 3737498
+2015 3 1 2592
+2015 3 2 2360
+2024 1 1 1222801
+2024 1 2 22545250
+2025 1 1 995
+2025 1 2 5847
+# Zig only implements part 2; part 1 counts IDs with two identical halves.
+2025 2 1 38310256125
+2025 2 2 58961152806
+2025 3 1 17301
+2025 3 2 172162399742349
+2025 4 1 1344
+2025 4 2 8112
+# Zig part 1 points to a file that is not tracked; use the bundled cafeteria input.
+2025 5 1 511
+2025 5 2 350939902751909
+2025 6 1 5977759036837
+2025 6 2 9630000828442
+2025 7 1 1585
+# Zig part 2 prints 4194 because it corrupts multi-digit path counts.
+2025 7 2 16716444407407
+# Zig only prints sorted edges. The bundled 20-point example uses 10 edges in part 1.
+2025 8 1 40
+2025 8 2 25272
+2025 9 1 4761736832
+2025 9 2 1452422268
+2026 2 1 3368
+2026 2 2 5629
