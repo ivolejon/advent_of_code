@@ -1,3 +1,11 @@
+mod y2015;
+mod y2024;
+mod y2025_d01_03;
+mod y2025_d04_06;
+mod y2025_d07_08;
+mod y2025_d09;
+mod y2026;
+
 use std::{env, ffi::OsString, fs, path::PathBuf, process::ExitCode};
 
 const USAGE: &str = "Usage: advent-of-code [YEAR DAY PART [INPUT]]\n\
@@ -11,8 +19,35 @@ struct Puzzle {
     solve: fn(u8, u8, &str) -> Result<String, String>,
 }
 
-// Ported puzzle modules are registered when they are integrated.
-const PUZZLES: &[Puzzle] = &[];
+macro_rules! puzzle {
+    ($year:literal, $day:literal, $module:ident, $name:literal) => {
+        Puzzle {
+            year: $year,
+            day: $day,
+            input: include_str!(concat!(
+                "data/", stringify!($year), "_", stringify!($day), "_", $name, ".txt"
+            )),
+            solve: $module::solve,
+        }
+    };
+}
+
+const PUZZLES: &[Puzzle] = &[
+    puzzle!(2015, 1, y2015, "not_quite_lisp"),
+    puzzle!(2015, 2, y2015, "i_was_told_there_would_be_no_math"),
+    puzzle!(2015, 3, y2015, "perfectly_spherical_house_in_a_vacuum_1"),
+    puzzle!(2024, 1, y2024, "historian_hysteria"),
+    puzzle!(2025, 1, y2025_d01_03, "solution1_solution2_secret_entrance"),
+    puzzle!(2025, 2, y2025_d01_03, "solution1_solution2_gift_shop"),
+    puzzle!(2025, 3, y2025_d01_03, "lobby"),
+    puzzle!(2025, 4, y2025_d04_06, "printing_department"),
+    puzzle!(2025, 5, y2025_d04_06, "cafeteria"),
+    puzzle!(2025, 6, y2025_d04_06, "trash_compactor"),
+    puzzle!(2025, 7, y2025_d07_08, "laboratories"),
+    puzzle!(2025, 8, y2025_d07_08, "playground"),
+    puzzle!(2025, 9, y2025_d09, "movie_theater"),
+    puzzle!(2026, 2, y2026, "fulminating_farmland"),
+];
 
 fn argument<T: std::str::FromStr>(arg: &OsString, name: &str) -> Result<T, String> {
     arg.to_str()
@@ -85,6 +120,37 @@ mod cli_tests {
             run(&args(&["2026", "02", "1"]), EXAMPLE).unwrap(),
             "2/1: bundled"
         );
+    }
+
+    #[test]
+    fn dispatches_every_bundled_puzzle_and_part() {
+        let expected = [
+            ("2015", "1", "138", "1771"),
+            ("2015", "2", "1586300", "3737498"),
+            ("2015", "3", "2592", "2360"),
+            ("2024", "1", "1222801", "22545250"),
+            ("2025", "1", "995", "5847"),
+            ("2025", "2", "38310256125", "58961152806"),
+            ("2025", "3", "17301", "172162399742349"),
+            ("2025", "4", "1344", "8112"),
+            ("2025", "5", "511", "350939902751909"),
+            ("2025", "6", "5977759036837", "9630000828442"),
+            ("2025", "7", "1585", "16716444407407"),
+            ("2025", "8", "40", "25272"),
+            ("2025", "9", "4761736832", "1452422268"),
+            ("2026", "2", "3368", "5629"),
+        ];
+        assert_eq!(PUZZLES.len(), expected.len());
+        for (year, day, first, second) in expected {
+            for (part, answer) in [("1", first), ("2", second)] {
+                assert_eq!(
+                    run(&args(&[year, day, part]), PUZZLES).unwrap(),
+                    answer,
+                    "{year} day {day} part {part}"
+                );
+            }
+        }
+        assert_eq!(run(&[], PUZZLES).unwrap(), "5629");
     }
 
     #[test]
