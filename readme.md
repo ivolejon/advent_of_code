@@ -1,9 +1,17 @@
-# 🎄 Advent of Code (AoC) Solutions in Zig ⚡
+# 🎄 Advent of Code Solutions in Rust
 
-This repository contains my solutions for the **[Advent of Code](https://adventofcode.com/)** annual programming puzzles.
-
-All solutions are implemented using the **[Zig Programming Language](https://ziglang.org/)**.
+Solutions to [Advent of Code](https://adventofcode.com/) puzzles, written in Rust with no third-party dependencies. The CLI uses the bundled inputs in `src/data/`.
 
 ## Run locally
 
-With Zig 0.17.1, run `zig build run` from the repository root. The active solution is selected in `src/main.zig`. Run the tests with `zig build test`.
+From the repository root, with Rust and Cargo installed:
+
+```sh
+cargo run                       # 2026 day 2, part 2 (the previous default)
+cargo run -- --list             # show the available puzzles
+cargo run -- 2025 6             # both parts of 2025 day 6
+cargo run -- 2025 6 2           # only print part 2
+cargo test                      # run the tests
+```
+
+2015 day 4 (The Ideal Stocking Stuffer) was not ported.
