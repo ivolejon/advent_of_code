@@ -1,5 +1,2 @@
-.zig-cache/
-zig-out/
-*.o
+/target/
 .DS_Store
-zig-pkg/
