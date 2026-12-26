@@ -101,8 +101,6 @@ impl Circuits {
 
 fn playground(input: &str, part: u8) -> i128 {
     let boxes = coordinates::<3>(input);
-    // The checked-in 20-box example uses ten attempts; the full puzzle uses 1000.
-    let attempts = if boxes.len() == 20 { 10 } else { 1000 };
     let mut pairs = Vec::new();
     for (i, a) in boxes.iter().enumerate() {
         for (j, b) in boxes.iter().enumerate().skip(i + 1) {
@@ -118,6 +116,14 @@ fn playground(input: &str, part: u8) -> i128 {
 
     let mut circuits = Circuits::new(boxes.len());
     if part == 1 {
+        // Only the bundled example uses ten attempts; custom inputs use the puzzle limit.
+        let attempts = if boxes.len() == 20
+            && boxes == coordinates::<3>(include_str!("data/2025_8_playground.txt"))
+        {
+            10
+        } else {
+            1000
+        };
         // Already-connected pairs still count toward the fixed attempt budget.
         for &(_, a, b) in pairs.iter().take(attempts) {
             circuits.join(a, b);
@@ -259,6 +265,12 @@ mod tests {
         let input = include_str!("data/2025_8_playground.txt");
         assert_eq!(solve(8, 1, input), "40");
         assert_eq!(solve(8, 2, input), "25272");
+    }
+
+    #[test]
+    fn playground_custom_twenty_boxes_use_puzzle_limit() {
+        let input = (0..20).map(|x| format!("{x},0,0\n")).collect::<String>();
+        assert_eq!(solve(8, 1, &input), "20");
     }
 
     #[test]
